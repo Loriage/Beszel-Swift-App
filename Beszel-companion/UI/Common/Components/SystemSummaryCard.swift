@@ -77,12 +77,14 @@ struct SystemSummaryCard: View {
                     MonitoringMetricRow(
                         label: "chart.memoryUsage",
                         fraction: stats.memoryPercent / 100,
-                        displayValue: MetricFormatter.percent(stats.memoryPercent)
+                        displayValue: MetricFormatter.percent(stats.memoryPercent),
+                        detail: MetricFormatter.usage(usedGB: stats.memoryUsed, totalGB: stats.memoryTotal)
                     )
                     MonitoringMetricRow(
                         label: "chart.diskUsage",
                         fraction: stats.diskPercent / 100,
-                        displayValue: MetricFormatter.percent(stats.diskPercent)
+                        displayValue: MetricFormatter.percent(stats.diskPercent),
+                        detail: MetricFormatter.usage(usedGB: stats.diskUsed, totalGB: stats.diskTotal)
                     )
                     
                     let netUsageMB = netMBps

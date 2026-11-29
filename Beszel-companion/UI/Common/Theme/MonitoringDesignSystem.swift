@@ -123,6 +123,12 @@ enum MetricFormatter {
         )
     }
 
+    /// "used / total" from Beszel's GiB values; nil when the agent didn't report a total.
+    static func usage(usedGB: Double, totalGB: Double?) -> String? {
+        guard let totalGB, totalGB > 0 else { return nil }
+        return "\(memory(megabytes: usedGB * 1024)) / \(memory(megabytes: totalGB * 1024))"
+    }
+
     static func throughput(bytesPerSecond: Double) -> String {
         ByteCountFormatter.string(
             fromByteCount: Int64(bytesPerSecond.rounded()),
@@ -307,6 +313,7 @@ struct MonitoringMetricRow: View {
     let label: LocalizedStringResource
     let fraction: Double
     let displayValue: String
+    var detail: String? = nil
 
     private var normalizedFraction: Double {
         min(max(fraction, 0), 1)
@@ -336,9 +343,16 @@ struct MonitoringMetricRow: View {
                 }
             }
             .frame(height: 7)
+
+            if let detail {
+                Text(detail)
+                    .font(.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
-        .accessibilityValue("\(displayValue), \(String(localized: severity.title))")
+        .accessibilityValue([displayValue, detail, String(localized: severity.title)].compactMap { $0 }.joined(separator: ", "))
     }
 }

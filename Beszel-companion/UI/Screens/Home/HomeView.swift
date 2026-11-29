@@ -166,6 +166,7 @@ struct HomeView: View {
                     stats: stats,
                     systemName: system.name,
                     status: system.status,
+                    containers: store.containerSummary(for: resolvedItem.systemID),
                     isPinned: store.isPinned(.systemInfo, onSystem: resolvedItem.systemID),
                     onPinToggle: { store.togglePin(for: .systemInfo, onSystem: resolvedItem.systemID) }
                 )

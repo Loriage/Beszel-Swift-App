@@ -8,6 +8,7 @@ struct SystemSummaryCard: View {
     let stats: SystemStatsDetail
     let systemName: String
     let status: String?
+    var containers: ContainerSummary? = nil
 
     var isPinned: Bool = false
     var onPinToggle: () -> Void = {}
@@ -61,8 +62,11 @@ struct SystemSummaryCard: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
-                            Spacer()
                         }
+                        if let containers, containers.total > 0 {
+                            containerSummaryView(containers)
+                        }
+                        Spacer(minLength: 0)
                     }
                 }
                 
@@ -161,6 +165,28 @@ struct SystemSummaryCard: View {
         } else {
             return .green
         }
+    }
+
+    private func containerSummaryView(_ summary: ContainerSummary) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "shippingbox")
+                .accessibilityHidden(true)
+            if summary.running == summary.total {
+                Text("container.summary.running \(summary.running)")
+            } else {
+                Text("container.summary.partial \(summary.running) \(summary.total)")
+                    .foregroundStyle(.orange)
+            }
+            if summary.unhealthy > 0 {
+                Text("container.summary.unhealthy \(summary.unhealthy)")
+                    .foregroundStyle(.orange)
+            }
+        }
+        .font(.caption)
+        .monospacedDigit()
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
     }
 
     private func loadIcon(_ value: Double) -> String {

@@ -16,6 +16,7 @@ struct SystemView: View {
                         stats: latestStats.stats,
                         systemName: system.name,
                         status: system.status,
+                        containers: store.containerSummary(for: system.id),
                         isPinned: store.isPinned(.systemInfo),
                         onPinToggle: { store.togglePin(for: .systemInfo) }
                     )

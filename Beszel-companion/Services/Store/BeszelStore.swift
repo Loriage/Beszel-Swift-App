@@ -574,6 +574,10 @@ final class BeszelStore {
     func latestStats(for systemID: String) -> SystemStatsRecord? {
         latestStatsBySystem[systemID]
     }
+
+    func containerSummary(for systemID: String) -> ContainerSummary {
+        ContainerSummary(records: containerRecordsBySystem[systemID] ?? [])
+    }
     
     nonisolated private static func downsampleStatPoints(_ statPoints: [StatPoint], selectedSpan: TimeInterval) async -> [StatPoint] {
         guard !statPoints.isEmpty else { return [] }

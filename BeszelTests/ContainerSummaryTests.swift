@@ -21,6 +21,16 @@ struct ContainerSummaryTests {
         #expect(summary.running == 1)
     }
 
+    @Test func cutoffMatchesWebUI() throws {
+        // containers-table.tsx keeps records less than 70 s behind the newest one.
+        let summary = ContainerSummary(records: [
+            try record("newest", updated: 1_000_000),
+            try record("justFresh", updated: 1_000_000 - 69_999),
+            try record("justStale", updated: 1_000_000 - 70_000),
+        ])
+        #expect(summary.running == 2)
+    }
+
     @Test func countsUnhealthyAmongRunning() throws {
         let summary = ContainerSummary(records: [
             try record("ok", health: 2, updated: 1_000_000),

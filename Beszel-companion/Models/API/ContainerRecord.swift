@@ -28,8 +28,8 @@ nonisolated struct ContainerRecord: Identifiable, Codable, Hashable, Sendable {
 /// "Up …" status and simply stops updating it, so running is judged by how recently a record
 /// was updated relative to the system's newest record, not by the status text alone.
 nonisolated struct ContainerSummary: Equatable, Sendable {
-    /// Agents report about once a minute; a record older than this behind the newest one has stopped.
-    static let staleAfterMilliseconds: Int64 = 120_000
+    /// Same cutoff the Beszel web UI uses to hide stopped containers (containers-table.tsx).
+    static let staleAfterMilliseconds: Int64 = 70_000
 
     let total: Int
     let running: Int
@@ -38,7 +38,7 @@ nonisolated struct ContainerSummary: Equatable, Sendable {
     init(records: [ContainerRecord]) {
         let newest = records.map(\.updated).max() ?? 0
         let running = records.filter {
-            $0.runtimeState != .stopped && newest - $0.updated <= Self.staleAfterMilliseconds
+            $0.runtimeState != .stopped && newest - $0.updated < Self.staleAfterMilliseconds
         }
         total = records.count
         self.running = running.count
